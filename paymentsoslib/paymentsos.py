@@ -17,7 +17,6 @@ import logging
 import shutil
 import uuid
 import gzip
-from jupyter_server_terminals import msg
 import requests
 from typing import Optional, Any
 from datetime import datetime
