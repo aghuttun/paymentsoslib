@@ -13,12 +13,17 @@ PaymentsOS
     Client for authenticating with and making requests to the PaymentsOS API.
 """
 
+import logging
 import shutil
 import uuid
 import gzip
+from jupyter_server_terminals import msg
 import requests
 from typing import Optional, Any
 from datetime import datetime
+
+# Creates a logger for this module
+logger = logging.getLogger(__name__)
 
 
 class PaymentsOSError(Exception):
@@ -119,6 +124,7 @@ class PaymentsOS:
         api_version: str = "1.1.0",
         environment: str = "test",  # or "live"
         timeout: int = 30,
+        custom_logger: Optional[logging.Logger] = None,
     ):
         """
         Initialize the PaymentOS client and authenticate to obtain a session token.
@@ -137,11 +143,18 @@ class PaymentsOS:
             'test' or 'live'. Used by downstream APIs (default is "test").
         timeout : int, optional
             Request timeout in seconds (default is 30).
+        custom_logger : logging.Logger, optional
+            Provide a custom logger instance. If None, use the default logger.
 
         Notes
         -----
         This constructor authenticates immediately and stores the session token for use in subsequent API calls.
         """
+        # Init logging
+        # Use provided logger or create a default one
+        self._logger = custom_logger or logging.getLogger(name=__name__)
+
+        # Init variables
         self._base_url = "https://api.paymentsos.com"
         self._api_version = api_version
         self._environment = environment
@@ -223,6 +236,8 @@ class PaymentsOS:
         -----
         The session token is stored internally and used for Bearer-authenticated requests.
         """
+        self._logger.info(msg="Creating PaymentsOS session")
+
         # Headers
         headers = {
             "Content-Type": "application/json",
@@ -302,6 +317,8 @@ class PaymentsOS:
         RuntimeError
             If the API response status code is not 2xx.
         """
+        self._logger.info(msg="Creating PaymentsOS report request")
+
         # Headers
         # Authorization, Content-Type, api-version, x-payments-os-env
         headers = self._bearer_headers()
@@ -378,6 +395,10 @@ class PaymentsOS:
         ------
         https://developers.paymentsos.com/docs/apis/reporting/1.1.0/#tag/Reports/operation/retrieve-a-report-request
         """
+        self._logger.info(
+            msg=f"Retrieving PaymentsOS report request {report_request_id}"
+        )
+
         # Headers
         # Bearer headers include: Authorization, Content-Type, api-version, x-payments-os-env
         headers = self._bearer_headers()  # no idempotency needed for GET
@@ -417,6 +438,10 @@ class PaymentsOS:
         -----
         The output file is overwritten if it already exists.
         """
+        self._logger.info(
+            msg=f"Downloading and decompressing report from {report_url} to {output_path}"
+        )
+
         # Send request to download the file
         response = requests.get(report_url, stream=True)
         response.raise_for_status()
