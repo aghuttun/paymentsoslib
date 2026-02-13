@@ -7,7 +7,7 @@
 - [License](#license)
 
 ## Package Description
- 
+
 A lightweight Python client for **PaymentsOS** Management and **Reporting** APIs.
 
 This library wraps:
@@ -20,8 +20,10 @@ This library wraps:
 ## Usage
 
 ```python
+import paymentsoslib
+
 # 0. Initialize PaymentsOS client
-client = PaymentsOS(
+client = paymentsoslib.PaymentsOS(
     email="account.email@company.com",
     password="PASSWORD",
     account_id="ACCOUNT_ID",

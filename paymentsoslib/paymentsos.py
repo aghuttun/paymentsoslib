@@ -126,7 +126,7 @@ class PaymentsOS:
         custom_logger: Optional[logging.Logger] = None,
     ):
         """
-        Initialize the PaymentOS client and authenticate to obtain a session token.
+        Initialize the PaymentsOS client and authenticate to obtain a session token.
 
         Parameters
         ----------
